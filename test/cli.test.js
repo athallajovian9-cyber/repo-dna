@@ -35,5 +35,6 @@ test('every DNA file follows the template', () => {
       assert.ok(text.includes(h), `${d} missing ${h}`);
     }
     assert.match(text, /Not affiliated with or endorsed by/, `${d} missing disclaimer`);
+    assert.ok(!text.includes('\r'), `${d} has CRLF line endings`);
   }
 });

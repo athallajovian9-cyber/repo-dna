@@ -7,7 +7,8 @@
   "files": ["bin", "lib", "dna"],
   "scripts": {
     "test": "node --test",
-    "verify": "node scripts/verify-sources.mjs"
+    "verify": "node scripts/verify-sources.mjs",
+    "demo": "node scripts/demo-svg.mjs"
   },
   "engines": { "node": ">=18" },
   "keywords": ["agents-md", "claude-code", "codex", "cursor", "coding-agent", "conventions", "style-guide", "ai"],

@@ -8,7 +8,7 @@ One `AGENTS.md` per famous repo: its style, naming, error handling, tests, commi
 npx repo-dna golang/go
 ```
 
-<!-- TODO: demo GIF here — same prompt, left without DNA, right with linux DNA -->
+<img src="assets/demo.svg" alt="Running npx repo-dna golang/go creates AGENTS.md containing Go's error-handling and commit rules" width="100%">
 
 - **Zero config.** No API key, no dependencies, works offline.
 - **Safe.** Appends to your existing `AGENTS.md`, never overwrites, never duplicates.
