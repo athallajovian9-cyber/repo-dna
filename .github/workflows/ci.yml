@@ -1,11 +1,58 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - run: npm test
       - run: npm run verify
+
+  # Every push to main that changes what users install gets a patch release on npm.
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: { group: release, cancel-in-progress: false }
+    permissions:
+      contents: write # push the version-bump commit and tag
+      id-token: write # npm trusted publishing (OIDC): no npm token is stored anywhere
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, registry-url: https://registry.npmjs.org }
+      - run: npm install -g npm@11
+
+      - name: Did anything users install change?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then echo ship=true >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" HEAD -- bin lib dna package.json README.md; then echo ship=false >> "$GITHUB_OUTPUT"
+          else echo ship=true >> "$GITHUB_OUTPUT"; fi
+
+      - name: Bump patch version if this one is already on npm
+        if: steps.changed.outputs.ship == 'true'
+        run: |
+          current=$(node -p "require('./package.json').version")
+          if npm view "repo-dna@$current" version >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            npm version patch -m "release: v%s [skip ci]"
+            git push --follow-tags
+          fi
+
+      - name: Publish
+        if: steps.changed.outputs.ship == 'true'
+        run: npm publish --provenance --access public
