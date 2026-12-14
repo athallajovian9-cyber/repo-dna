@@ -1,0 +1,17 @@
+name: Request DNA
+description: Ask for a repo's conventions to be added
+title: "DNA request: owner/repo"
+labels: ["dna-request"]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub repo
+      placeholder: owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this repo's style?
+      placeholder: What would you build with it?
